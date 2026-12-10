@@ -145,6 +145,36 @@
   }
   function lex(word, context='') { return builtin[normalize(word)] || dictionaryWord(word, context) || word; }
 
+
+  function possessionAt(tokens, start) {
+    const determiners = ['my','your','his','her','our','their','the','a','an','this','that'];
+    let i = start;
+    let det = '';
+    if (determiners.includes(normalize(tokens[i]))) det = builtin[normalize(tokens[i++])];
+    const match = (tokens[i] || '').match(/^(.+?)(?:['’]s|s['’])$/i);
+    if (!match) return null;
+    const owner = tokens[i].replace(/['’]s$|['’]$/i,'');
+    const key = normalize(owner);
+    if (['it','he','she','who','that','what','where','there','here','let'].includes(key)) return null;
+    const head = normalize(tokens[i+1] || '');
+    if (!head || /(?:ing|ed)$/.test(head) || ['a','an','the','my','your','his','her','our','their'].includes(head)) return null;
+    function noun(word) {
+      const entry = (forms.get(word) || []).find(choice => choice.pos === 'nom');
+      if (entry) return entry.head;
+      if (word.endsWith('s')) {
+        const single = (forms.get(word.slice(0,-1)) || []).find(choice => choice.pos === 'nom');
+        if (single) return single.head + (/[aeiou]$/.test(single.head) ? 's' : 'es');
+      }
+      return null;
+    }
+    const owned = noun(head);
+    if (!owned) return null;
+    const possessor = noun(key) || (/^[A-Z]/.test(owner) ? owner : null);
+    if (!possessor) return null;
+    const ownerPhrase = det ? det + ' ' + possessor : possessor;
+    return {phrase:'la ' + owned + ' de ' + ownerPhrase, end:i+1};
+  }
+
   function translateSentence(raw) {
     const trimmed = raw.trim();
     if (!trimmed) return { text:'', uncertain:false };
@@ -155,7 +185,7 @@
 
     // Clause markers depend on syntax: complementizer vs determiner/relative marker.
     const hasWhether = /\bwhether\b/i.test(body);
-    let words = body.match(/[A-Za-zÀ-ÖØ-öø-ÿ]+(?:['’][A-Za-z]+)?|[^\sA-Za-zÀ-ÖØ-öø-ÿ]/g) || [];
+    let words = body.match(/[A-Za-zÀ-ÖØ-öø-ÿ]+(?:['’][A-Za-z]+|(?<=s)['’])?|[^\sA-Za-zÀ-ÖØ-öø-ÿ]/g) || [];
     let out = [];
     let uncertain = false;
     let questionWord = '';
@@ -173,6 +203,12 @@
 
     const tokens = words.map(w => typeof w === 'string' ? w : String(w));
     for (let i=0;i<tokens.length;i++) {
+      const possession = possessionAt(tokens,i);
+      if (possession) {
+        out.push(possession.phrase);
+        i = possession.end;
+        continue;
+      }
       let w = tokens[i], key = normalize(w);
       if (/^[^A-Za-zÀ-ÖØ-öø-ÿ]/.test(w)) { out.push(w); continue; }
       const prev = normalize(tokens[i-1] || ''), next = normalize(tokens[i+1] || '');
