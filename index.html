@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="en">
 <head>
@@ -201,7 +200,27 @@
         out.push('Esce'); continue;
       }
       if (hasWhether && key === 'that') { out.push('esce'); continue; }
-      let mapped = lex(w, prev === 'to' ? 'verb' : '');
+      let mapped;
+      const subjectBefore = ['i','you','he','she','it','we','they','who'].includes(prev) || commonNouns.has(prev);
+      if (subjectBefore && key.endsWith('ed') && !builtin[key]) {
+        const stem = key.slice(0, -2);
+        const bases = [key.endsWith('ied') ? stem.slice(0,-1) + 'y' : stem, stem + 'e'];
+        if (stem.length > 2 && stem.at(-1) === stem.at(-2)) bases.push(stem.slice(0,-1));
+        for (const base of bases) {
+          if (base === 'return' && ['from','to','home','here','there',''].includes(next)) {
+            mapped = 'ia reveni';
+            break;
+          }
+          const verbs = (forms.get(base) || []).filter(entry => entry.pos === 'verbo');
+          const verb = verbs.find(entry => entry.head === builtin[base]) || verbs[0];
+          if (verb) {
+            mapped = 'ia ' + verb.head;
+            if (new Set(verbs.map(entry => entry.head)).size > 1) uncertain = true;
+            break;
+          }
+        }
+      }
+      mapped ??= lex(w, prev === 'to' ? 'verb' : '');
       if (mapped === w && /^[A-Za-z]/.test(w)) uncertain = true;
       out.push(mapped);
     }
@@ -227,7 +246,7 @@
     result.textContent = translated.map(x => x.text).join(' ').trim() || 'Your translation will appear here.';
     const hasUnknown = translated.some(x => x.uncertain);
     warning.textContent = hasUnknown
-      ? 'Some words were not found in the built-in vocabulary or loaded dictionary and were left as written. Review this draft before using it.'
+      ? 'Review this draft for untranslated words or words with more than one possible meaning.'
       : 'Review the result: this prototype uses shallow sentence analysis and may miss context, idioms, or less common grammar.';
     warning.classList.remove('hidden');
   });
