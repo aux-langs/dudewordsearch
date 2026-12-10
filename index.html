@@ -200,7 +200,9 @@
   }
 
   function futurePatterns(sentence) {
-    return sentence.replace(/\b(I|you|he|she|it|we|they)['’]ll\b/gi, '$1 will')
+    return sentence.replace(/\b(is|are|was|were|do|does|did|can)n['’]t\b/gi,'$1 not')
+      .replace(/\b(can't|can’t|cannot)\b/gi,'can not')
+      .replace(/\b(I|you|he|she|it|we|they)['’]ll\b/gi, '$1 will')
       .replace(/\b(I|you|he|she|it|we|they)['’]d(?=\s+([a-z]+))/gi,
         (match, subject, verb) => modalVerb(verb.toLowerCase()) ? subject + ' would' : match)
       .replace(/\b(would|could)n['’]t\b/gi, '$1 not')
@@ -257,10 +259,17 @@
       const word = normalize(tokens[i]);
       const following = normalize(tokens[i+1] || '');
       const third = normalize(tokens[i+2] || '');
+      if (following === 'not' && ['am','is','are','was','were','do','does','did','can'].includes(word)) {
+        const marker = {am:'no es',is:'no es',are:'no es',was:'no ia es',were:'no ia es',
+                        do:'no',does:'no',did:'no ia',can:'no pote'};
+        out.push(marker[word]);
+        i++;
+        continue;
+      }
       const phrase = longestPhrase(tokens,i);
       // The existing meal and posture rules supply contextual wording for these pairs.
       if (phrase && !['eat dinner','have dinner','lay down','lie down'].includes(phrase.key)) {
-        out.push(phrase.head);
+        out.push(phrase.head.replace(/\bal\b/g, 'a la'));
         i += phrase.size - 1;
         continue;
       }
@@ -345,9 +354,9 @@
           }
         }
       }
-      if (['va','ta','ta pote'].includes(out.at(-1))) mapped = modalVerb(key) || mapped;
+      if (['va','ta','ta pote','no ia','no pote'].includes(out.at(-1)) || (prev === 'not' && ['do','does'].includes(normalize(tokens[i-2] || '')))) mapped = modalVerb(key) || mapped;
       mapped ??= lex(w, prev === 'to' ? 'verb' : '');
-      if (mapped === w && /^[A-Za-z]/.test(w)) uncertain = true;
+      if (mapped === w && /^[A-Za-z]/.test(w) && !Object.hasOwn(builtin,key) && !forms.has(key)) uncertain = true;
       out.push(mapped);
     }
 
@@ -374,7 +383,7 @@
     warning.textContent = hasUnknown
       ? 'Review this draft for untranslated words or words with more than one possible meaning.'
       : 'Review the result: this prototype uses shallow sentence analysis and may miss context, idioms, or less common grammar.';
-    warning.classList.remove('hidden');
+    warning.classList.toggle('hidden', !hasUnknown);
   });
   $('clear').addEventListener('click', () => { source.value=''; result.textContent='Your translation will appear here.'; warning.classList.add('hidden'); $('copy-status').textContent=''; });
   $('copy').addEventListener('click', async () => {
