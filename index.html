@@ -1,210 +1,263 @@
-[
-  {
-    "id": "p1",
-    "name": "RedGard® Crack Prevention and Waterproofing Membrane",
-    "aliases": [
-      "RedGard Crack Prevention and Waterproofing Membrane"
-    ],
-    "standard": "ANSI A118.12 & A118.10",
-    "use": "Crack isolation and waterproofing membrane",
-    "tds": "sheets/p1-tds.pdf",
-    "sds": "sheets/p1-sds.pdf"
-  },
-  {
-    "id": "p2",
-    "name": "ProLite® Tile & Stone Mortar",
-    "aliases": [
-      "ProLite Tile & Stone Mortar"
-    ],
-    "standard": "ANSI A118.4TE, A118.15HET and A118.11",
-    "use": "Large and heavy tile mortar",
-    "tds": "sheets/p2-tds.pdf",
-    "sds": "sheets/p2-sds.pdf"
-  },
-  {
-    "id": "p3",
-    "name": "VersaBond® LHT Large Format Tile Mortar",
-    "aliases": [
-      "VersaBond LHT Large Format Tile Mortar"
-    ],
-    "standard": "ANSI A118.4HT and A118.11",
-    "use": "Large format tile mortar",
-    "tds": "sheets/p3-tds.pdf",
-    "sds": "sheets/p3-sds.pdf"
-  },
-  {
-    "id": "p4",
-    "name": "Polyblend® Plus Non-Sanded Grout",
-    "aliases": [
-      "Polyblend Plus Non-Sanded Grout"
-    ],
-    "standard": "ANSI A118.6",
-    "use": "Non-sanded grout",
-    "tds": "sheets/p4-tds.pdf",
-    "sds": "sheets/p4-sds.pdf"
-  },
-  {
-    "id": "p5",
-    "name": "Aqua Mix® Sealer’s Choice® Gold PFAS Free",
-    "aliases": [
-      "Aqua Mix Sealer’s Choice Gold PFAS Free"
-    ],
-    "standard": "No ANSI performance standard listed in TDS-528",
-    "use": "Penetrating sealer",
-    "tds": "sheets/p5-tds.pdf",
-    "sds": "sheets/p5-sds.pdf"
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Elefen Translator — English to Elefen</title>
+  <style>
+    :root { color-scheme: light; --ink:#24312d; --muted:#68756f; --paper:#f5f4ef; --panel:#fffefa; --line:#d9ded8; --green:#326b56; --green2:#e7f0eb; --gold:#a36b16; }
+    * { box-sizing:border-box }
+    body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif }
+    main { width:min(940px,calc(100% - 32px)); margin:38px auto 64px }
+    header { margin-bottom:24px }
+    h1 { font-size:clamp(1.8rem,4vw,2.6rem); letter-spacing:-.035em; margin:0 0 5px }
+    .sub { color:var(--muted); margin:0 }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:20px; margin:16px 0; box-shadow:0 5px 20px #20372a08 }
+    label { display:block; font-weight:650; margin:0 0 8px }
+    textarea { width:100%; min-height:120px; resize:vertical; border:1px solid #cbd4ce; border-radius:10px; background:white; padding:13px 14px; color:var(--ink); font:inherit; outline:none }
+    textarea:focus,button:focus-visible,input:focus-visible { outline:3px solid #8ab49d; outline-offset:2px }
+    .row { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:12px }
+    button,.file-button { border:0; border-radius:9px; background:var(--green); color:white; padding:10px 16px; font:inherit; font-weight:650; cursor:pointer }
+    button.secondary,.file-button { background:var(--green2); color:var(--green); border:1px solid #c9ddd0 }
+    button:disabled { opacity:.55; cursor:wait }
+    .result { min-height:92px; white-space:pre-wrap; font-size:1.18rem; padding:14px; background:#f7f8f4; border:1px solid var(--line); border-radius:10px }
+    .status { color:var(--muted); font-size:.92rem }
+    .notice { border-left:4px solid #d7a74a; padding:10px 12px; background:#fbf5e9; color:#654d27; border-radius:5px; margin-top:12px; font-size:.92rem }
+    .hidden { display:none }
+    input[type=file] { position:absolute; width:1px; height:1px; opacity:0; overflow:hidden }
+    details { border-top:1px solid var(--line); margin-top:16px; padding-top:12px }
+    summary { cursor:pointer; font-weight:650 }
+    .examples { display:grid; grid-template-columns:1fr 1fr; gap:8px 20px; font-size:.93rem }
+    .examples p { margin:7px 0 }
+    code { background:#f0f2ed; padding:1px 4px; border-radius:4px }
+    @media(max-width:600px) { main { margin-top:22px } .card { padding:15px } .examples { grid-template-columns:1fr } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>English → Elefen</h1>
+    <p class="sub">A small grammar-aware prototype. Load the Elefen–English dictionary to expand content-word lookup.</p>
+  </header>
+
+  <section class="card" aria-labelledby="input-label">
+    <label id="input-label" for="source">English text</label>
+    <textarea id="source" placeholder="Try: I think that he is happy.&#10;Or: Which book are you reading?" spellcheck="true"></textarea>
+    <div class="row">
+      <button id="translate">Translate</button>
+      <button class="secondary" id="clear">Clear</button>
+      <span class="status" id="dict-status">Built-in grammar words ready. Dictionary not loaded.</span>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="output-label">
+    <label id="output-label">Elefen draft</label>
+    <div class="result" id="result" aria-live="polite">Your translation will appear here.</div>
+    <div id="warning" class="notice hidden"></div>
+    <div class="row"><button class="secondary" id="copy">Copy translation</button><span class="status" id="copy-status"></span></div>
+  </section>
+
+  <section class="card">
+    <label for="dictionary">Use the dictionary file</label>
+    <p class="sub">Choose <em>disionario_engles(2).txt</em>. It is read locally in your browser and is not uploaded. The app indexes English glosses and keeps the Elefen headword and part of speech.</p>
+    <div class="row">
+      <label class="file-button" for="dictionary">Choose dictionary</label>
+      <input id="dictionary" type="file" accept=".txt,text/plain">
+      <span class="status" id="load-status">No dictionary selected.</span>
+    </div>
+    <details>
+      <summary>What this version handles</summary>
+      <div class="examples">
+        <p><code>what</code> as a question pronoun → <strong>cua</strong></p>
+        <p><code>which + noun</code> → <strong>cual + noun</strong></p>
+        <p><code>who</code> → <strong>ci</strong></p>
+        <p><code>think/say/know that…</code> → clause marker <strong>ce</strong></p>
+        <p><code>whether…</code> / yes-no questions → <strong>esce</strong></p>
+        <p>Common pronouns, articles, basic verb forms, and dictionary-backed content words.</p>
+      </div>
+      <p class="sub">This is a prototype, not a full parser. It marks unsupported or uncertain sentences instead of claiming every translation is correct.</p>
+    </details>
+  </section>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const source = $('source'), result = $('result'), warning = $('warning');
+  const builtin = {
+    'i':'me','me':'me','you':'tu','he':'el','she':'el','it':'lo','we':'nos','they':'los',
+    'my':'mea','your':'tua','his':'sua','her':'sua','our':'nosa','their':'sua',
+    'the':'la','a':'un','an':'un','this':'esta','these':'estas','that':'acel','those':'aceles',
+    'what':'cua','which':'cual','who':'ci','where':'do','when':'cuando','why':'perce','how':'como',
+    'is':'es','are':'es','am':'es','was':'ia es','were':'ia es','be':'es','been':'es',
+    'do':'fa','does':'fa','did':'ia fa','have':'ave','has':'ave','had':'ia ave',
+    'can':'pote','could':'ia pote','will':'va','would':'va','should':'debe','must':'debe',
+    'not':'no','no':'no','yes':'si','and':'e','or':'o','but':'ma','because':'car','if':'si',
+    'whether':'esce','that':'ce','to':'a','of':'de','in':'en','on':'sur','with':'con','for':'per',
+    'think':'pensa','thinks':'pensa','thought':'ia pensa','say':'dise','says':'dise','said':'ia dise',
+    'know':'sabe','knows':'sabe','knew':'ia sabe','want':'vole','wants':'vole','like':'gusta','likes':'gusta',
+    'eat':'come','eats':'come','eating':'come','ate':'ia come','read':'leje','reads':'leje','reading':'leje',
+    'happy':'felis','good':'bon','bad':'mal','book':'libro','books':'libros','man':'om','woman':'fem',
+    'person':'person','people':'persones','thing':'cosa','house':'casa','car':'auto','food':'cibo',
+    'water':'aqua','coffee':'cafe','today':'aora','tomorrow':'deman','here':'asi','there':'ala',
+    'big':'grande','small':'peti','beautiful':'bela','friend':'amico','friends':'amicos',
+    'go':'vade','goes':'vade','went':'ia vade','come':'veni','comes':'veni','came':'ia veni',
+    'work':'labora','works':'labora','love':'ama','loves':'ama','see':'vide','sees':'vide','saw':'ia vide'
+  };
+  const commonNouns = new Set(['book','books','man','woman','person','people','thing','house','car','food','water','coffee','friend','friends','fact','idea','dream','story','letter','name','dog','cat','city','day','time','place','problem','question','answer','music','movie','film','mother','father','child','children']);
+  let forms = new Map();
+  let dictionaryCount = 0;
+
+  function normalize(s) { return s.toLowerCase().replace(/[’']/g, "'").trim(); }
+  function parseDictionary(text) {
+    const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/);
+    const index = new Map();
+    let head = null, pos = '', english = [];
+    const save = () => {
+      if (!head) return;
+      const candidate = { head, pos };
+      for (const gloss of english) {
+        const clean = gloss.toLowerCase().replace(/\([^)]*\)/g,' ').replace(/[;,:]/g,' ').replace(/\s+/g,' ').trim();
+        if (!clean) continue;
+        for (const piece of clean.split(/[;,|/]/)) {
+          const phrase = piece.trim();
+          if (phrase.length < 2 || phrase.length > 70) continue;
+          if (!index.has(phrase)) index.set(phrase, []);
+          index.get(phrase).push(candidate);
+        }
+      }
+    };
+    for (const line of lines) {
+      const m = line.match(/^([.+-])\s*([^\s]+)\s+--\s+(.+)$/);
+      if (m) {
+        save(); head = m[2]; pos = m[3].split(/\s+/)[0].toLowerCase(); english = [];
+        continue;
+      }
+      const e = line.match(/^\s+en:\s*(.*)$/i);
+      if (e && head) english.push(e[1]);
+    }
+    save();
+    return index;
   }
-]
-FROM python:3.12-slim
-RUN apt-get update && apt-get install -y --no-install-recommends libreoffice-writer poppler-utils fonts-liberation && rm -rf /var/lib/apt/lists/*
-WORKDIR /app
-RUN pip install --no-cache-dir flask python-docx gunicorn
-COPY . .
-USER nobody
-CMD ["gunicorn","--bind","0.0.0.0:8000","--timeout","300","app:app"]
+  function dictionaryWord(word, context='') {
+    const key = normalize(word);
+    const choices = forms.get(key);
+    if (!choices?.length) return null;
+    const wanted = context === 'verb' ? ['verbo'] : context === 'noun' ? ['nom'] : context === 'adjective' ? ['ajetivo'] : [];
+    if (wanted.length) {
+      const match = choices.find(x => wanted.some(p => x.pos.includes(p)));
+      if (match) return match.head;
+    }
+    return choices[0].head;
+  }
+  function lex(word, context='') { return builtin[normalize(word)] || dictionaryWord(word, context) || word; }
 
-# CBP Submittals
-Local pilot for generating a Word draft and a merged PDF from a searchable Jotform submission. The catalog contains the five Fountain Hill products and the ten supplied manufacturer PDFs. The template is based on the supplied CBP Word form and includes its sample warranty and signatory artwork. Review the generated document before client use.
+  function translateSentence(raw) {
+    const trimmed = raw.trim();
+    if (!trimmed) return { text:'', uncertain:false };
+    const punctuation = (trimmed.match(/[.!?]+$/) || [''])[0];
+    const body = trimmed.replace(/[.!?]+$/, '');
+    const lower = normalize(body).replace(/\s+/g,' ');
+    const q = punctuation.includes('?');
 
-## Start the site
-Install Docker on the host. Extract the project, open a terminal in the folder containing Dockerfile, and run:
-```sh
-docker build -t cbp-submittals .
-docker run --rm -p 127.0.0.1:8000:8000 cbp-submittals
-```
-Open http://localhost:8000 on that computer. Use a private GitHub repository for the extracted source. GitHub Pages alone cannot run this Python service. For team use, arrange an authenticated internal deployment with IT before exposing it beyond the host.
+    // Clause markers depend on syntax: complementizer vs determiner/relative marker.
+    const hasWhether = /\bwhether\b/i.test(body);
+    let words = body.match(/[A-Za-zÀ-ÖØ-öø-ÿ]+(?:['’][A-Za-z]+)?|[^\sA-Za-zÀ-ÖØ-öø-ÿ]/g) || [];
+    let out = [];
+    let uncertain = false;
+    let questionWord = '';
 
-## Prepare a package
-Choose a searchable Jotform export, check the extracted project fields and products against the original text, then download the ZIP. Clear a contractor mailing address if the site address is unknown. Review applications and multiline selections, especially for different form versions. Files are processed in temporary directories for each request. Drawings are selected separately by Liz. Recalculate page ranges if adding drawings ahead of the product sheets.
+    // Handle the common English auxiliary pattern without carrying English do-support into Elefen.
+    const whAux = lower.match(/^(what|who|which|where|when|why|how)\s+(?:do|does|did|are|is|am|can|could|will|would)\s+(.+)$/);
+    if (whAux) {
+      const wh = whAux[1], rest = whAux[2];
+      questionWord = wh;
+      words = [wh, ...rest.split(/\s+/).filter(Boolean)];
+      if (/^(do|does|did)\s/.test(lower)) words = [wh, ...lower.replace(/^(what|who|which|where|when|why|how)\s+(do|does|did)\s+/,'').split(/\s+/)];
+      else words = [wh, ...lower.replace(/^(what|who|which|where|when|why|how)\s+(are|is|am|can|could|will|would)\s+/,'').split(/\s+/)];
+      if (wh === 'what' && /^(?:a|an|the|this|that)\s/.test(rest)) questionWord = 'which';
+    }
 
-## Add products
-Put the approved PDFs in sheets/. Copy an entry in catalog.json, give it a unique id, and set its display name, exact Jotform option labels in aliases, approved standard and use, and relative tds and sds paths. Rebuild the image after changes. Unknown products require manual review. Only the supplied 25-year sample warranty layout is implemented. Word and LibreOffice can paginate differently depending on installed fonts.
+    const tokens = words.map(w => typeof w === 'string' ? w : String(w));
+    for (let i=0;i<tokens.length;i++) {
+      let w = tokens[i], key = normalize(w);
+      if (/^[^A-Za-zÀ-ÖØ-öø-ÿ]/.test(w)) { out.push(w); continue; }
+      const prev = normalize(tokens[i-1] || ''), next = normalize(tokens[i+1] || '');
 
-import io
-import json
-import re
-import subprocess
-import tempfile
-import zipfile
-from copy import deepcopy
-from datetime import date
-from pathlib import Path
+      if (key === 'that') {
+        const followsNoun = commonNouns.has(prev) || Boolean(dictionaryWord(prev, 'noun'));
+        const followsComplementVerb = /\b(think|thinks|thought|say|says|said|know|knows|knew|believe|believes|believed|hope|hopes|hoped|hear|heard|see|saw|feel|felt|ask|asked)\s+that\b/i.test(body);
+        if (followsComplementVerb) out.push('ce');
+        else if (followsNoun) out.push('cual');
+        else out.push('acel');
+        continue;
+      }
+      if (key === 'whether') { out.push('esce'); continue; }
+      if (key === 'what') {
+        const followsNoun = next && !['is','are','am','was','were','do','does','did','can','could','will','would'].includes(next);
+        out.push(followsNoun ? 'cual' : 'cua');
+        continue;
+      }
+      if (key === 'which') { out.push('cual'); continue; }
+      if (key === 'who') { out.push('ci'); continue; }
+      if (key === 'do' || key === 'does' || key === 'did') {
+        if (q && i === 1) continue;
+      }
+      if (q && i === 0 && ['is','are','am','can','could','will','would','have','has'].includes(key)) {
+        out.push('Esce'); continue;
+      }
+      if (hasWhether && key === 'that') { out.push('esce'); continue; }
+      let mapped = lex(w, prev === 'to' ? 'verb' : '');
+      if (mapped === w && /^[A-Za-z]/.test(w)) uncertain = true;
+      out.push(mapped);
+    }
 
-from flask import Flask, abort, render_template, request, send_file
-from docx import Document
-from docx.shared import Pt, RGBColor
+    // Move a fronted interrogative word before a question-clause translated with ordinary subject–verb order.
+    if (q && tokens.length && questionWord) {
+      let first = out.shift();
+      if (questionWord === 'what' && first !== 'cua' && first !== 'cual') first = 'cua';
+      out.unshift(first || 'cua');
+    }
+    // English yes/no auxiliaries are represented by esce in Elefen.
+    if (q && !questionWord && !/^esce\b/i.test(out.join(' ')) && /^(is|are|am|can|could|will|would|have|has|do|does|did)\b/i.test(lower)) out.unshift('Esce');
+    let resultText = out.join(' ').replace(/\s+([,.;!?])/g,'$1').replace(/\s+/g,' ').trim();
+    if (punctuation) resultText += punctuation;
+    resultText = resultText.replace(/^([a-z])/, c => c.toUpperCase());
+    return { text:resultText, uncertain };
+  }
 
-ROOT = Path(__file__).resolve().parent
-app = Flask(__name__)
-app.config['MAX_CONTENT_LENGTH'] = 20 * 1024 * 1024
-
-def catalog():
-    return json.loads((ROOT / 'catalog.json').read_text(encoding='utf-8'))
-
-def normalized(value):
-    return re.sub(r'[^a-z0-9]', '', value.lower())
-
-def run(*args):
-    return subprocess.run(args, capture_output=True, check=True, timeout=120).stdout.decode(errors='replace')
-
-def pages(file):
-    return int(re.search(r'^Pages:\s+(\d+)', run('pdfinfo', file), re.M)[1])
-
-def extract(text):
-    # Printed Jotform exports use left-column labels and right-column answers.
-    def inline(label):
-        match = re.search('^' + re.escape(label) + r'[ \t]{2,}([^\n]+)', text, re.M)
-        return match[1].strip() if match else ''
-    def block(start, end):
-        match = re.search(start + r'[^\n]*\n(.*?)' + end, text, re.S)
-        return match[1].strip() if match else ''
-    project = block(r'(?:^|\n)Project Name', r'\n\s*Project Address')
-    address = block(r'(?:^|\n)Project Address', r'\n\s*(?:Owner Information|Architect Firm|General Contractor)')
-    recipient = block(r'(?:^|\n)Warranty Recipient\s*-\s*\n[^\n]*', r'\n\s*Warranty Recipient\s*-\s*Email')
-    application = inline('Application (Check all that apply)')
-    return dict(project=project, address=address, rep=inline('Your Name'), email=inline('Your Email Address'),phone=inline("Submitter's Phone Number"),application=application,recipient=recipient,term=inline('Warranty Term Requested (Years)'))
-
-@app.get('/')
-def home():
-    return render_template('index.html')
-
-@app.post('/read')
-def read():
-    upload=request.files.get('form')
-    if not upload: abort(400,'Choose a Jotform PDF.')
-    with tempfile.TemporaryDirectory() as temp:
-        path=Path(temp)/'submission.pdf'; upload.save(path)
-        try: text=run('pdftotext','-layout',path,'-')
-        except subprocess.SubprocessError: abort(422,'The PDF could not be read.')
-    if len(text.strip())<40: abort(422,'This PDF needs a searchable text layer. Export the submission from Jotform.')
-    items=catalog()
-    section=re.split(r'Surface Preparation Products',text,maxsplit=1)[-1]
-    section=re.split(r'Use Project for Case Study|Warranty Term Requested',section,maxsplit=1)[0]
-    selected=[p['id'] for p in items if any(normalized(a) in normalized(section) for a in [p['name'],*p['aliases']])]
-    return render_template('index.html',fields=extract(text),items=items,selected=selected,source=text)
-
-def fill(destination, fields, products, index):
-    doc=Document(ROOT/'layout.docx'); p=doc.paragraphs
-    p[6].add_run('\n'+fields['project'].upper()).bold=True
-    if fields['address']:p[6].add_run('\n'+fields['address']).font.size=Pt(10)
-    p[9].paragraph_format.space_before=Pt(15)
-    p[10].text=index
-    for i,key in enumerate(['rep','email','phone']):doc.tables[0].cell(i,0).text=fields[key]
-    p[19].add_run(fields['project']);p[20].add_run(fields['application'])
-    p[26].text='Requested warranty term: '+(fields['term'] or 'Unspecified')+' years.' if fields['term'] else ''
-    p[31].text=p[31].text.split('\t')[0]+'\t'+date.today().strftime('%m/%Y')
-    table=doc.tables[1];row_template=deepcopy(table.rows[1]._tr)
-    for row in table.rows[1:]:table._tbl.remove(row._tr)
-    for item in products:
-        table._tbl.append(deepcopy(row_template))
-        for j,key in enumerate(['name','standard','use']):
-            cell=table.rows[-1].cells[j];cell.text=item[key]
-            run=cell.paragraphs[0].runs[0];run.font.size=Pt(9)
-            if j==0:run.font.color.rgb=RGBColor.from_string('0074AE')
-    if fields['sample']:
-        t=doc.tables[2]
-        for j,v in [(0,date.today().strftime('%m/%d/%Y')),(1,fields['project']+'\n'+fields['address']),(3,fields['recipient'])]:t.cell(1,j).text=v.strip()
-        t.cell(2,0).text='Products submitted for review:\n'+'\n'.join(x['name'] for x in products)
-    else:
-        body=doc._element.body
-        for e in list(body)[list(body).index(p[32]._p):]:
-            if not e.tag.endswith('}sectPr'):body.remove(e)
-    doc.save(destination)
-
-@app.post('/generate')
-def generate():
-    fields={key:request.form.get(key,'').strip()[:2000] for key in ['project','address','rep','email','phone','recipient','term','application']}
-    if not fields['project']: abort(400,'Enter a project name.')
-    fields['sample']=request.form.get('sample')=='on'
-    if fields['sample'] and fields['term']!='25':abort(400,'This template contains the 25-year sample only. Clear the sample warranty option or verify the requested term.')
-    products=[p for p in catalog() if p['id'] in request.form.getlist('product')]
-    if not products:abort(400,'Select at least one catalog product.')
-    with tempfile.TemporaryDirectory() as temp:
-        work=Path(temp);word=work/'Submittal.docx';front=word.with_suffix('.pdf')
-        sheets=[]
-        for item in products:
-            for kind in request.form.getlist('sheet'):
-                if kind not in ('tds','sds'):abort(400)
-                path=ROOT/item.get(kind,'')
-                if not path.is_file():abort(422,'Missing '+kind.upper()+' for '+item['name'])
-                sheets.append((item['name']+' '+kind.upper(),path,pages(path)))
-        count=0
-        for attempt in range(5):
-            page=count+1;index=[]
-            for name,path,n in sheets:
-                index.append(f'{name}   •   {page}–{page+n-1}');page+=n
-            fill(word,fields,products,'\n'.join(index))
-            run('soffice','-env:UserInstallation='+ (work/'office').as_uri(),'--headless','--convert-to','pdf','--outdir',work,word)
-            current=pages(front)
-            if current==count:break
-            count=current
-        else:abort(422,'Page references could not be finalized.')
-        package=work/'Submittal Package.pdf'
-        if sheets:run('pdfunite',front,*(s[1] for s in sheets),package)
-        else:package.write_bytes(front.read_bytes())
-        data=io.BytesIO()
-        with zipfile.ZipFile(data,'w',zipfile.ZIP_DEFLATED) as z:
-            for file in (word,package):z.write(file,file.name)
-        data.seek(0)
-        filename=re.sub(r'[^\w -]','',fields['project'])[:100] or 'Project'
-        return send_file(data,as_attachment=True,download_name=filename+' Submittal.zip',mimetype='application/zip')
+  $('translate').addEventListener('click', () => {
+    const input = source.value;
+    const sentences = input.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [];
+    const translated = sentences.map(s => translateSentence(s));
+    result.textContent = translated.map(x => x.text).join(' ').trim() || 'Your translation will appear here.';
+    const hasUnknown = translated.some(x => x.uncertain);
+    warning.textContent = hasUnknown
+      ? 'Some words were not found in the built-in vocabulary or loaded dictionary and were left as written. Review this draft before using it.'
+      : 'Review the result: this prototype uses shallow sentence analysis and may miss context, idioms, or less common grammar.';
+    warning.classList.remove('hidden');
+  });
+  $('clear').addEventListener('click', () => { source.value=''; result.textContent='Your translation will appear here.'; warning.classList.add('hidden'); $('copy-status').textContent=''; });
+  $('copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(result.textContent); $('copy-status').textContent='Copied.'; }
+    catch { $('copy-status').textContent='Select and copy the translation.'; }
+  });
+  $('dictionary').addEventListener('change', async e => {
+    const file = e.target.files?.[0]; if (!file) return;
+    $('load-status').textContent='Reading and indexing dictionary…';
+    try {
+      const text = await file.text();
+      forms.clear();
+      forms = parseDictionary(text);
+      dictionaryCount = forms.size;
+      $('load-status').textContent = `${dictionaryCount.toLocaleString()} English glosses indexed from ${file.name}.`;
+      $('dict-status').textContent = `Dictionary loaded: ${dictionaryCount.toLocaleString()} glosses.`;
+    } catch (err) {
+      $('load-status').textContent='Could not read this file as a text dictionary.';
+      console.error(err);
+    }
+  });
+})();
+</script>
+</body>
+</html>
