@@ -203,6 +203,38 @@
 
     const tokens = words.map(w => typeof w === 'string' ? w : String(w));
     for (let i=0;i<tokens.length;i++) {
+      const word = normalize(tokens[i]);
+      const following = normalize(tokens[i+1] || '');
+      const third = normalize(tokens[i+2] || '');
+      if (['am','is','are'].includes(word) && following === 'going' && third === 'to') {
+        const verb = normalize(tokens[i+3] || '');
+        if ((forms.get(verb) || []).some(entry => entry.pos === 'verbo')) {
+          out.push('va');
+          i += 2;
+          continue;
+        }
+      }
+      if (word === 'going' && following === 'to' && ['the','a','my','your'].includes(third) && out.at(-1) === 'es') {
+        out[out.length-1] = 'vade';
+        continue;
+      }
+      if (['eat','have'].includes(word) && following === 'dinner') {
+        out.push('prende la come de sera');
+        i++;
+        continue;
+      }
+      if (['lie','lay'].includes(word) && following === 'down' &&
+          (!third || ['in','on','at','and','to','for',','].includes(third))) {
+        const subjects = {i:'me',you:'tu',we:'nos',he:'se',she:'se',they:'se',it:'se'};
+        const subject = tokens.slice(0,i).map(normalize).reverse().find(t => Object.hasOwn(subjects,t));
+        out.push('reclina ' + (subjects[subject] || 'se'));
+        i++;
+        continue;
+      }
+      if (word === 'now') {
+        out.push('aora');
+        continue;
+      }
       const possession = possessionAt(tokens,i);
       if (possession) {
         out.push(possession.phrase);
